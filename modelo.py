@@ -71,8 +71,16 @@ class AtencaoMultiCabeca(nn.Module):
         #   3. notas = Q K^T / sqrt(d_cabeca)          -> (lote, n_cabecas, T, T)
         #   4. pesos = softmax das notas na última dimensão
         #   5. junte as cabeças de pesos @ V de volta em (lote, T, d_modelo) e aplique Wo
-        # TODO: atenção com várias cabeças
-        raise NotImplementedError("TODO: atenção com várias cabeças")
+        lote, T, _ = x.shape
+
+        def separar(t: torch.Tensor) -> torch.Tensor:
+            return t.view(lote, T, self.n_cabecas, self.d_cabeca).transpose(1, 2)
+
+        q, k, v = separar(self.Wq(x)), separar(self.Wk(x)), separar(self.Wv(x))
+        notas = q @ k.transpose(-2, -1) / math.sqrt(self.d_cabeca)   # (lote, h, T, T)
+        pesos = torch.softmax(notas, dim=-1)
+        y = (pesos @ v).transpose(1, 2).reshape(lote, T, self.d_modelo)
+        return self.Wo(y), pesos
 
 
 class BlocoEncoder(nn.Module):
