@@ -104,8 +104,10 @@ class BlocoEncoder(nn.Module):
         )
 
     def forward(self, x: torch.Tensor):
-        # TODO: bloco do encoder
-        raise NotImplementedError("TODO: bloco do encoder")
+        a, pesos = self.atencao(self.norm1(x))
+        x = x + a
+        x = x + self.ff(self.norm2(x))
+        return x, pesos
 
 
 class TransformerAbM(nn.Module):
