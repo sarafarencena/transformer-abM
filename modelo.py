@@ -33,8 +33,13 @@ def codificacao_posicional(comprimento: int, d_modelo: int) -> torch.Tensor:
     para pos = 0, 1, ..., comprimento - 1 e i = 0, 1, ..., d_modelo/2 - 1.
     d_modelo é sempre par.
     """
-    # TODO: codificação de posição senoidal
-    raise NotImplementedError("TODO: codificação de posição senoidal")
+    pos = torch.arange(comprimento, dtype=torch.float32).unsqueeze(1)    # (T, 1)
+    i2 = torch.arange(0, d_modelo, 2, dtype=torch.float32)                # 2i = 0, 2, 4, ...
+    angulos = pos / torch.pow(10000.0, i2 / d_modelo)                    # (T, d_modelo/2)
+    pe = torch.zeros(comprimento, d_modelo)
+    pe[:, 0::2] = torch.sin(angulos)
+    pe[:, 1::2] = torch.cos(angulos)
+    return pe
 
 
 class AtencaoMultiCabeca(nn.Module):
